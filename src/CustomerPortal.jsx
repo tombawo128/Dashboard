@@ -12,7 +12,7 @@ export default function CustomerPortal({ session, onLogout }) {
   const [phone, setPhone] = useState(() => read('dashboard_shared_customers', []).find(c => c.id === session.id || c.email?.toLowerCase() === session.email?.toLowerCase())?.phone || '');
   const [notice, setNotice] = useState('');
   const currency = read('dashboard_system_settings', {}).currency || 'RWF';
-  const purchases = useMemo(() => read('dashboard_shared_sales', []).filter(s => String(s.customer || '').trim().toLowerCase() === String(session.name || '').trim().toLowerCase()).sort((a,b) => String(b.date).localeCompare(String(a.date))), [session.name]);
+  const purchases = useMemo(() => read('dashboard_shared_sales', []).filter(s => String(s.customer || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()).sort((a,b) => String(b.date).localeCompare(String(a.date))), [session.name]);
   const paid = purchases.filter(p => p.status === 'Paid').reduce((sum,p) => sum + Number(p.amount || 0), 0);
   const pending = purchases.filter(p => p.status === 'Pending').reduce((sum,p) => sum + Number(p.amount || 0), 0);
   const saveProfile = e => {
