@@ -28,17 +28,20 @@ export default function Auth({ onLogin }) {
       const normalized = email.trim().toLowerCase();
       const list = accounts().filter(a => a.email !== 'demo@dashboard.local');
       if (mode === 'register') {
+        const systemSettings = (() => { try { return JSON.parse(localStorage.getItem('dashboard_system_settings') || '{}'); } catch { return {}; } })();
+        if (systemSettings.allowRegistration === false) throw new Error('New account registration is currently disabled. Contact an administrator.');
         if (name.trim().length < 2) throw new Error('Enter your full name.');
         if (password.length < 8) throw new Error('Use a password with at least 8 characters.');
         if (password !== confirm) throw new Error('Your passwords do not match.');
         if (list.some(a => a.email === normalized)) throw new Error('An account with this email already exists.');
         const result = await derive(password);
-        const account = { id: crypto.randomUUID(), name: name.trim(), email: normalized, role: normalized === 'admin@dashboard.local' ? 'admin' : 'user', ...result, createdAt: new Date().toISOString() };
+        const account = { id: crypto.randomUUID(), name: name.trim(), email: normalized, role: normalized === 'admin@dashboard.local' ? 'admin' : 'user', status: 'active', permissions: { customers: true, sales: true, reports: true }, ...result, createdAt: new Date().toISOString() };
         localStorage.setItem('dashboard_accounts', JSON.stringify([account, ...list]));
         onLogin({ id: account.id, name: account.name, email: account.email, role: account.role || 'user' });
       } else {
         const account = list.find(a => a.email === normalized);
         if (!account) throw new Error('No account found. Create an account first.');
+        if (account.status === 'inactive') throw new Error('This account has been deactivated. Contact an administrator.');
         const result = await derive(password, account.salt);
         if (result.hash !== account.hash) throw new Error('Incorrect email or password.');
         onLogin({ id: account.id, name: account.name, email: account.email, role: account.role || 'user' });
