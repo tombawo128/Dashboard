@@ -1,40 +1,53 @@
 # Dashboard
 
-A responsive, frontend-only business management workspace built with React and Vite. No Supabase or backend service is used.
+A responsive business-management workspace built with React 18 and Vite 6. The current prototype uses browser localStorage and does not connect to a backend, Supabase, or cloud database.
 
-## Features
-- Account registration and login screens
-- New accounts start with an empty workspace
-- Password verification using browser PBKDF2 hashing
-- Per-account browser storage for workspace preferences and records
-- Business overview with revenue, customer, outstanding-payment and task KPIs
-- Revenue trend chart
-- Customer directory: create, search, edit, archive, restore and delete
-- Sales ledger: create, edit, update payment status, delete and export CSV
-- Task manager: create, edit, complete, delete and track due dates and priorities
-- Reports with revenue and collection summaries
-- Full workspace JSON backup and restore from Settings
-- Workspace settings and currency display options (RWF, USD, NGN, KES, GBP)
-- Responsive desktop and mobile layouts
+## Roles and features
 
-## Demo access
-- Email: `registered account`
-- Password: `registered account`
+### Administrator
+- Business overview with customer, sales, staff, task and revenue summaries
+- Customer directory: add, view, edit, archive and restore
+- Sales register: view all sales and payment statuses
+- Task management: create tasks and assign them to active staff accounts
+- Staff management: add, edit, view, deactivate and reactivate staff
+- User accounts: create accounts, change roles, manage status and configure user permissions
+- Reports: consolidated sales, collections and outstanding balances with CSV export
+- System settings: business name, default currency, registration toggle and maintenance-mode setting
 
-Newly registered accounts start with empty customer, sales and task lists, while keeping the same dashboard features.
+### Normal user
+- Self-registration and login
+- Dashboard limited by assigned module permissions
+- Customer management: add, view and edit customer records when customer access is enabled
+- Sales: record and view sales when sales access is enabled
+- Tasks: view and update only tasks assigned to the signed-in account
+- Personal profile: view own account information
+- No access to user-account administration or system settings
+
+Administrators can enable or disable customer, sales and report access for each normal user.
+
+## First administrator setup
+
+For this browser-only prototype, the initial administrator account is bootstrapped by registering with the reserved email address `admin@dashboard.local`. Choose a password of at least 8 characters. After that account exists, the same email cannot be registered again. Administrators can create additional user or administrator accounts from the administration console.
+
+Do not expose the reserved bootstrap address as a production security mechanism. This is a prototype-only convenience.
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
 ```
 
 ## Production build
+
 ```bash
 npm run build
 ```
 
 ## Data and security limitations
-This project deliberately has no backend, Supabase, server-side authentication or cloud database. Accounts, password hashes, sessions and business records are stored in the browser's localStorage. PBKDF2 hashing prevents passwords from being stored as plain text, but client-side authentication is not a security boundary: users can inspect or modify browser data. Accounts and records do not sync between browsers, devices or users. Clearing browser storage removes the local data. Use Settings → Local data & backups to download a JSON backup and import it again in the same or another browser.
 
-This implementation is appropriate for a prototype/demo. Do not use it for confidential or business-critical information. Production use requires a trusted backend for authentication, authorization, shared persistence, backups and server-side validation.
+This project deliberately has no backend or cloud database. Accounts, password hashes, sessions, permissions, system settings, shared customer/sales records and assigned tasks are stored in the current browser's localStorage. PBKDF2 is used to hash passwords, but client-side authentication and role checks are not a security boundary: users can inspect or modify browser storage.
+
+The administrator console can consolidate records available in the same browser only. Data does not synchronize between different devices, browsers or staff members' separate devices. Deactivating an account prevents a subsequent login in this browser, but it cannot remotely revoke an already-open session on another device.
+
+Use this application as a prototype/demo. Do not store confidential or business-critical information. Production use requires server-side authentication, authorization, shared persistence, audit logs, backups and server-side validation.
