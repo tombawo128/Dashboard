@@ -44,7 +44,7 @@ export default function Auth({ onLogin }) {
         if (account.status === 'inactive') throw new Error('This account has been deactivated. Contact an administrator.');
         const result = await derive(password, account.salt);
         if (result.hash !== account.hash) throw new Error('Incorrect email or password.');
-        onLogin({ id: account.id, name: account.name, email: account.email, role: account.role || 'user' });
+        onLogin({ id: account.id, name: account.name, email: account.email, role: account.role || 'user', permissions: account.permissions || { customers: true, sales: true, reports: true } });
       }
     } catch (err) { setError(err.message || 'Unable to continue. Please try again.'); }
     finally { setBusy(false); }
