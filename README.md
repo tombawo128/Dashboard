@@ -1,40 +1,61 @@
 # Dashboard
 
-A responsive, frontend-only business management workspace built with React and Vite. No Supabase or backend service is used.
+A responsive business-management workspace built with React 18 and Vite 6. This prototype has separate administrator, staff and customer experiences. It currently stores data in browser localStorage and does not connect to a backend or cloud database.
 
-## Features
-- Account registration and login screens
-- New accounts start with an empty workspace
-- Password verification using browser PBKDF2 hashing
-- Per-account browser storage for workspace preferences and records
-- Business overview with revenue, customer, outstanding-payment and task KPIs
-- Revenue trend chart
-- Customer directory: create, search, edit, archive, restore and delete
-- Sales ledger: create, edit, update payment status, delete and export CSV
-- Task manager: create, edit, complete, delete and track due dates and priorities
-- Reports with revenue and collection summaries
-- Full workspace JSON backup and restore from Settings
-- Workspace settings and currency display options (RWF, USD, NGN, KES, GBP)
-- Responsive desktop and mobile layouts
+## Account types and access
 
-## Demo access
-- Email: `registered account`
-- Password: `registered account`
+### Administrator
+- Business overview and consolidated business information
+- Customer directory: add, view, edit, archive and restore
+- View all recorded sales and payment statuses
+- Create and assign tasks to staff
+- Staff directory: create, edit, deactivate and reactivate staff accounts
+- Create and manage staff and administrator accounts
+- Reports and CSV export
+- System settings for business name, currency, customer registration and maintenance mode
 
-Newly registered accounts start with empty customer, sales and task lists, while keeping the same dashboard features.
+### Normal user / staff
+- No public self-registration; an administrator creates the account
+- Sign in with the credentials supplied by the administrator
+- Dashboard and modules limited by the account's permissions
+- Add, view and edit permitted customer records
+- Record and view permitted sales
+- View and update only tasks assigned to their account
+- View their own profile
+- No user-account administration or system settings
+
+### Customer
+- Public customer registration and login
+- Dedicated customer portal, separate from the business workspace
+- Customer overview with purchase and payment summaries
+- Purchase history showing transactions recorded against the customer's account name
+- Personal profile page to update contact details
+- Help and support guidance
+- No access to staff tools, business-wide reports, other customers' records or system settings
+
+Administrators can enable or disable customer registration in System Settings. Staff accounts and administrator accounts are created from the Admin console, not from the public registration page.
+
+## Initial administrator provisioning
+
+Public registration always creates a customer account. It cannot create an administrator or staff account. An existing administrator must create subsequent staff and administrator accounts from the Admin console. The initial administrator account must be provisioned separately for each browser installation in this localStorage-only prototype; this is not a secure production onboarding method.
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
 ```
 
 ## Production build
+
 ```bash
 npm run build
 ```
 
 ## Data and security limitations
-This project deliberately has no backend, Supabase, server-side authentication or cloud database. Accounts, password hashes, sessions and business records are stored in the browser's localStorage. PBKDF2 hashing prevents passwords from being stored as plain text, but client-side authentication is not a security boundary: users can inspect or modify browser data. Accounts and records do not sync between browsers, devices or users. Clearing browser storage removes the local data. Use Settings → Local data & backups to download a JSON backup and import it again in the same or another browser.
 
-This implementation is appropriate for a prototype/demo. Do not use it for confidential or business-critical information. Production use requires a trusted backend for authentication, authorization, shared persistence, backups and server-side validation.
+This is a frontend-only prototype. Accounts, password hashes, sessions, permissions, system settings, customer records, sales and tasks are stored in the current browser's localStorage. Data does not synchronize across browsers, devices or separate staff members' computers. Customer purchase history is matched to sales by customer name, so the business must record sales using the customer's registered name.
+
+PBKDF2 is used to hash passwords, but client-side authentication and role checks are not a security boundary: users can inspect or modify browser storage. Account deactivation does not remotely revoke an already-open session on another device. Customer and staff data should not be treated as confidential or production-secure.
+
+Production use requires server-side authentication and authorization, shared database persistence, customer-to-sale foreign-key relationships, audit logs, backups, server-side validation and a secure first-administrator provisioning process.
