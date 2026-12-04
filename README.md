@@ -12,7 +12,7 @@ A responsive business-management workspace built with React 18 and Vite 6. The c
 - Staff management: add, edit, view, deactivate and reactivate staff
 - User accounts: create accounts, change roles, manage status and configure user permissions
 - Reports: consolidated sales, collections and outstanding balances with CSV export
-- System settings: business name, default currency, registration toggle and maintenance-mode setting
+- System settings: business name, default currency, registration toggle and maintenance mode (blocks normal-user sign-in while enabled)
 
 ### Normal user
 - Self-registration and login
