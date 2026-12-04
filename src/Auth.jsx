@@ -42,6 +42,8 @@ export default function Auth({ onLogin }) {
         const account = list.find(a => a.email === normalized);
         if (!account) throw new Error('No account found. Create an account first.');
         if (account.status === 'inactive') throw new Error('This account has been deactivated. Contact an administrator.');
+        const systemSettings = (() => { try { return JSON.parse(localStorage.getItem('dashboard_system_settings') || '{}'); } catch { return {}; } })();
+        if (systemSettings.maintenanceMode && account.role !== 'admin') throw new Error('The system is under maintenance. Please try again later.');
         const result = await derive(password, account.salt);
         if (result.hash !== account.hash) throw new Error('Incorrect email or password.');
         onLogin({ id: account.id, name: account.name, email: account.email, role: account.role || 'user', permissions: account.permissions || { customers: true, sales: true, reports: true } });
